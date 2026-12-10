@@ -12,6 +12,7 @@ import {
   Award,
   SlidersHorizontal,
   FileText,
+  FileSearch,
 } from 'lucide-react'
 
 // Definisi link dipakai bersama oleh Sidebar (desktop) dan BottomNav (mobile).
@@ -30,6 +31,7 @@ const kelolaUser = { to: '/kelola-user', label: 'Kelola User', icon: UserCog }
 const gantiPassword = { to: '/ganti-password', label: 'Ganti Password', shortLabel: 'Password', icon: KeyRound }
 const inputRapor = { to: '/input-rapor', label: 'Input Rapor', icon: FileEdit }
 const kepatuhan = { to: '/kepatuhan', label: 'Menu Wali Kelas', shortLabel: 'Wali Kelas', icon: ClipboardCheck }
+const monitoringNilai = { to: '/monitoring-nilai', label: 'Monitoring Nilai', shortLabel: 'Cek Nilai', icon: FileSearch }
 
 const inputSiswaGroup = {
   key: 'siswa',
@@ -43,7 +45,7 @@ const penilaianGroup = {
   label: 'Penilaian',
   shortLabel: 'Penilaian',
   icon: SlidersHorizontal,
-  children: [formatPenilaian, predikat],
+  children: [formatPenilaian, predikat, monitoringNilai],
 }
 const raporGroup = {
   key: 'rapor',
@@ -65,9 +67,9 @@ const linksByRole = {
     all: [dashboard, inputRapor, gantiPassword],
   },
   wali_kelas: {
-    primary: [dashboard, inputRapor, kepatuhan, gantiPassword],
+    primary: [dashboard, inputRapor, monitoringNilai, kepatuhan, gantiPassword],
     overflow: [],
-    all: [dashboard, inputRapor, kepatuhan, gantiPassword],
+    all: [dashboard, inputRapor, monitoringNilai, kepatuhan, gantiPassword],
   },
 }
 

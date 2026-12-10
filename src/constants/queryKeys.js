@@ -39,6 +39,11 @@ export const queryKeys = {
     all: ['kepatuhan'],
     periods: (userId, role) => ['kepatuhan', 'periods', userId, role],
   },
+  monitoringNilai: {
+    all: ['monitoring-nilai'],
+    periods: (userId, role) => ['monitoring-nilai', 'periods', userId, role],
+    sheet: (periodId) => ['monitoring-nilai', 'sheet', periodId],
+  },
   cetakRapor: {
     all: ['cetak-rapor'],
     periods: (archiveMode) => ['cetak-rapor', 'periods', archiveMode],

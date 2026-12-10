@@ -15,6 +15,7 @@ const CetakRaporPage = lazy(() => import('@/features/cetak-rapor/CetakRaporPage'
 const UsersPage = lazy(() => import('@/features/users/UsersPage'))
 const ChangePasswordPage = lazy(() => import('@/features/auth/ChangePasswordPage'))
 const StudentStatusPage = lazy(() => import('@/features/student-status/StudentStatusPage'))
+const MonitoringNilaiPage = lazy(() => import('@/features/monitoring-nilai/MonitoringNilaiPage'))
 
 function RouteFallback() {
   return (
@@ -43,6 +44,7 @@ export default function AppRoutes() {
 
           {/* Teachers + Admin */}
           <Route path="input-rapor" element={<RoleGuard allowedRoles={['admin', 'guru_mapel', 'wali_kelas']}><InputRaporPage /></RoleGuard>} />
+          <Route path="monitoring-nilai" element={<RoleGuard allowedRoles={['admin', 'wali_kelas']}><MonitoringNilaiPage /></RoleGuard>} />
           <Route path="kepatuhan" element={<RoleGuard allowedRoles={['admin', 'wali_kelas']}><KepatuhanPage /></RoleGuard>} />
 
           {/* All authenticated users */}
