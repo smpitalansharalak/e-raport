@@ -1,12 +1,13 @@
 import React from 'react'
 import { sanitizeText } from '@/utils/text'
+import { predicateForScore } from '@/utils/predicates'
 
 /**
  * Komponen template lembar rapor untuk cetak / pratinjau.
  * Menggunakan forwardRef agar bisa dipasang ke useReactToPrint.
  */
 const RaporSheet = React.forwardRef(function RaporSheet(
-  { previewStudent, activePeriod, allSubjects, getStudentScores, getStudentAttendance },
+  { previewStudent, activePeriod, allSubjects, getStudentScores, getStudentAttendance, predicates = [] },
   ref
 ) {
   const att = getStudentAttendance(previewStudent.id)
@@ -87,7 +88,7 @@ const RaporSheet = React.forwardRef(function RaporSheet(
         <img src="/logo.webp" alt="Logo" className="h-20 w-auto mr-4 object-contain" />
         <div className="text-center">
           <p className="font-bold text-sm tracking-wide">YAYASAN AL-ANSHAR AN'NUR</p>
-          <p className="font-bold text-[14px] leading-none my-1 uppercase whitespace-nowrap">
+          <p className="font-bold text-[14px] leading-tight my-1 uppercase">
             SEKOLAH MENENGAH PERTAMA ISLAM TERPADU (SMP-IT) AL-ANSHAR
           </p>
           <p className="text-[10px] leading-tight text-gray-700">
@@ -119,33 +120,44 @@ const RaporSheet = React.forwardRef(function RaporSheet(
       </div>
 
       {/* ── Tabel Nilai — boleh overflow ke halaman berikutnya ── */}
-      <table className="w-full border-collapse text-[11px] mb-0" style={{ borderCollapse: 'collapse' }}>
+      <table className="w-full table-fixed border-collapse text-[11px] mb-0" style={{ borderCollapse: 'collapse' }}>
+        <colgroup>
+          <col style={{ width: '5%' }} />
+          <col style={{ width: '25%' }} />
+          <col style={{ width: '9%' }} />
+          <col style={{ width: '10%' }} />
+          <col style={{ width: '25.5%' }} />
+          <col style={{ width: '25.5%' }} />
+        </colgroup>
         <thead>
           <tr className="bg-white text-black font-bold">
-            <th className="py-2 px-3 text-center" style={{ border: '1px solid black', width: '40px' }}>No</th>
-            <th className="py-2 px-3 text-left" style={{ border: '1px solid black' }}>Mata Pelajaran</th>
-            <th className="py-2 px-3 text-center" style={{ border: '1px solid black', width: '80px' }}>Nilai Akhir</th>
-            <th className="py-2 px-3 text-left" style={{ border: '1px solid black', width: '220px' }}>Capaian Tertinggi</th>
-            <th className="py-2 px-3 text-left" style={{ border: '1px solid black', width: '220px' }}>Capaian Terendah</th>
+            <th className="py-2 px-2 text-center" style={{ border: '1px solid black' }}>No</th>
+            <th className="py-2 px-2 text-left" style={{ border: '1px solid black' }}>Mata Pelajaran</th>
+            <th className="py-2 px-2 text-center" style={{ border: '1px solid black' }}>Nilai Akhir</th>
+            <th className="py-2 px-2 text-center" style={{ border: '1px solid black' }}>Predikat</th>
+            <th className="py-2 px-2 text-left" style={{ border: '1px solid black' }}>Capaian Tertinggi</th>
+            <th className="py-2 px-2 text-left" style={{ border: '1px solid black' }}>Capaian Terendah</th>
           </tr>
         </thead>
         <tbody>
           {allSubjects.length === 0 ? (
             <tr>
-              <td colSpan="5" className="py-6 text-center text-gray-500 italic" style={{ border: '1px solid black' }}>
+              <td colSpan="6" className="py-6 text-center text-gray-500 italic" style={{ border: '1px solid black' }}>
                 Belum ada mata pelajaran rapor dikonfigurasi.
               </td>
             </tr>
           ) : (
             allSubjects.map((sub, index) => {
               const score = scoreBySubject.get(sub.id)
+              const predicate = score ? predicateForScore(score.final_score, predicates) : null
               return (
                 <tr key={sub.id}>
-                  <td className="py-2.5 px-3 text-center font-mono" style={{ border: '1px solid black' }}>{index + 1}</td>
-                  <td className="py-2.5 px-3 font-semibold" style={{ border: '1px solid black' }}>{sub.name}</td>
-                  <td className="py-2.5 px-3 text-center font-bold" style={{ border: '1px solid black' }}>{score ? (score.final_score ?? '-') : '-'}</td>
-                  <td className="py-2 px-3 text-[10px] leading-snug" style={{ border: '1px solid black' }}>{sanitizeText(score?.highest_achievement || '-')}</td>
-                  <td className="py-2 px-3 text-[10px] leading-snug" style={{ border: '1px solid black' }}>{sanitizeText(score?.lowest_achievement || '-')}</td>
+                  <td className="py-2 px-2 text-center font-mono align-top" style={{ border: '1px solid black' }}>{index + 1}</td>
+                  <td className="py-2 px-2 font-semibold align-top break-words" style={{ border: '1px solid black', overflowWrap: 'anywhere' }}>{sub.name}</td>
+                  <td className="py-2 px-2 text-center font-bold align-top" style={{ border: '1px solid black' }}>{score ? (score.final_score ?? '-') : '-'}</td>
+                  <td className="py-2 px-2 text-center align-top text-[10px] leading-snug" style={{ border: '1px solid black' }}>{predicate?.label ?? '-'}</td>
+                  <td className="py-2 px-2 text-[10px] leading-snug align-top break-words" style={{ border: '1px solid black', overflowWrap: 'anywhere' }}>{sanitizeText(score?.highest_achievement || '-')}</td>
+                  <td className="py-2 px-2 text-[10px] leading-snug align-top break-words" style={{ border: '1px solid black', overflowWrap: 'anywhere' }}>{sanitizeText(score?.lowest_achievement || '-')}</td>
                 </tr>
               )
             })

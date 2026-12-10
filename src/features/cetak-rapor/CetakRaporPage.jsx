@@ -44,7 +44,7 @@ export default function CetakRaporPage() {
 
   const rincianEnabled = Boolean(rincianStudent)
   const rincianDetailQuery = useRincianDetail(selectedPeriodId, rincianEnabled)
-  const rincianPredicatesQuery = useRincianPredicates(rincianEnabled)
+  const rincianPredicatesQuery = useRincianPredicates(Boolean(selectedPeriodId))
 
   const students = useMemo(() => sheetQuery.data?.students ?? [], [sheetQuery.data])
   const allSubjects = useMemo(() => sheetQuery.data?.subjects ?? [], [sheetQuery.data])
@@ -107,12 +107,18 @@ export default function CetakRaporPage() {
     pageStyle: `
     @page {
       size: A4 portrait;
-      margin: 2mm 15mm 2mm 15mm;
+      margin: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
     }
 
     .rapor-sheet {
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10mm 12mm !important;
     }
 
     .print-avoid-break {
@@ -496,6 +502,7 @@ export default function CetakRaporPage() {
                       allSubjects={allSubjects}
                       getStudentScores={getStudentScores}
                       getStudentAttendance={getStudentAttendance}
+                      predicates={rincianPredicatesQuery.data ?? []}
                     />
                   </div>
                 </div>
