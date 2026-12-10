@@ -5,7 +5,7 @@ import {
   toNullableNumber,
 } from '@/utils/scoreCalculations'
 import Swal from '@/lib/swal'
-import { sanitizeText } from '@/utils/text'
+import { sanitizeText, sanitizeTextInput } from '@/utils/text'
 import { supabase } from '@/lib/supabase'
 import {
   createItem,
@@ -224,7 +224,7 @@ export default function useInputRapor() {
       }
     } else {
       if (typeof value === 'string' && (field === 'highest_achievement' || field === 'lowest_achievement')) {
-        updated[field] = sanitizeText(value)
+        updated[field] = sanitizeTextInput(value)
       } else {
         updated[field] = value
       }
@@ -277,8 +277,8 @@ export default function useInputRapor() {
         scores_formative: scoresFormativeNumeric,
         scores_summative: scoresSummativeNumeric,
         fixed_scores: fixedScoresNumeric,
-        highest_achievement: studentScore.highest_achievement || null,
-        lowest_achievement: studentScore.lowest_achievement || null,
+        highest_achievement: (studentScore.highest_achievement ?? '').trim() || null,
+        lowest_achievement: (studentScore.lowest_achievement ?? '').trim() || null,
         final_score: finalScore,
       }
 
@@ -451,8 +451,8 @@ export default function useInputRapor() {
         scores_formative: scoresFormativeNumeric,
         scores_summative: scoresSummativeNumeric,
         fixed_scores: fixedScoresNumeric,
-        highest_achievement: studentScore.highest_achievement || null,
-        lowest_achievement: studentScore.lowest_achievement || null,
+        highest_achievement: (studentScore.highest_achievement ?? '').trim() || null,
+        lowest_achievement: (studentScore.lowest_achievement ?? '').trim() || null,
         final_score: finalScore,
       })
     }

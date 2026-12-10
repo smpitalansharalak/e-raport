@@ -1,5 +1,5 @@
 import React, { useCallback, useRef } from 'react'
-import { sanitizeBasicText, sanitizePastedText } from '@/utils/text'
+import { sanitizeBasicText, sanitizePastedText, sanitizeTextInput } from '@/utils/text'
 
 /**
  * Textarea deskripsi menggunakan local state + debounce ke parent.
@@ -40,7 +40,8 @@ const DescriptionTextarea = React.memo(function DescriptionTextarea({
   }, [])
 
   const handleChange = useCallback((e) => {
-    const newVal = sanitizeBasicText(e.target.value)
+    // Jangan trim saat mengetik: spasi awal/akhir harus tetap bisa diketik.
+    const newVal = sanitizeTextInput(e.target.value)
     setLocalValue(newVal) // update lokal langsung → tampilan responsif
 
     // Debounce update ke parent state (mencegah re-render seluruh grid)
@@ -69,12 +70,15 @@ const DescriptionTextarea = React.memo(function DescriptionTextarea({
     handleScoreChange(studentId, 'other', field, next)
   }, [localValue, studentId, field, handleScoreChange])
 
-  // Saat blur, pastikan value terbaru tersinkron (flush debounce)
+  // Saat blur, rapikan spasi lalu pastikan value terbaru tersinkron (flush debounce)
   const handleBlur = useCallback(() => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current)
-      handleScoreChange(studentId, 'other', field, localValue)
+      debounceRef.current = null
     }
+    const trimmed = sanitizeBasicText(localValue)
+    if (trimmed !== localValue) setLocalValue(trimmed)
+    handleScoreChange(studentId, 'other', field, trimmed)
   }, [studentId, field, localValue, handleScoreChange])
 
   return (

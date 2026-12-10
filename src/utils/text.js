@@ -25,6 +25,16 @@ export function sanitizeText(str) {
 }
 
 /**
+ * Versi untuk onChange: hanya buang karakter tak terlihat.
+ * Spasi di awal/akhir tidak dipangkas agar user bisa mengetik spasi.
+ * Rapikan dengan sanitizeBasicText saat blur atau simpan.
+ */
+export function sanitizeTextInput(str) {
+  if (typeof str !== 'string') return str
+  return stripHiddenChars(str)
+}
+
+/**
  * Versi ringan untuk teks bebas yang tidak boleh mengubah spasi/baris.
  */
 export function sanitizeBasicText(str) {
