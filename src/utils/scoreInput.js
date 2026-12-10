@@ -14,9 +14,10 @@ export function sanitizeScoreTyping(value) {
   const minus = text.startsWith('-') ? '-' : ''
   text = text.replace(/-/g, '')
   const parts = text.split('.')
+  const hasDecimal = parts.length > 1
   const head = parts.shift() ?? ''
   const tail = parts.join('')
-  text = head + (tail ? `.${tail}` : '')
+  text = head + (hasDecimal ? `.${tail}` : '')
   return minus + text
 }
 

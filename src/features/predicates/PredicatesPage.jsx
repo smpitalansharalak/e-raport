@@ -14,7 +14,7 @@ import Alert from '@/components/ui/Alert'
 import PredicateBadge from '@/components/ui/PredicateBadge'
 import { findPredicateOverlaps } from '@/utils/predicates'
 import { applySanitizedPaste } from '@/utils/paste'
-import { applySanitizedNumberPaste } from '@/utils/scoreInput'
+import { applySanitizedNumberPaste, clampScore, sanitizeScoreTyping } from '@/utils/scoreInput'
 import { usePredicates, usePredicatePlacement, usePredicateMutations } from './usePredicates'
 import { DEFAULT_PLACEMENT } from './predicatesService'
 
@@ -281,12 +281,13 @@ export default function PredicatesPage() {
                   inputMode="decimal"
                   autoComplete="off"
                   value={row.min_score}
-                  onChange={(e) => updateRow(index, { min_score: e.target.value.replace(/[^0-9.]/g, '') })}
+                  onChange={(e) => updateRow(index, { min_score: sanitizeScoreTyping(e.target.value) })}
                   onPaste={(e) =>
                     applySanitizedNumberPaste(e, row.min_score, (value) =>
                       updateRow(index, { min_score: value }),
                     )
                   }
+                  onBlur={(e) => updateRow(index, { min_score: clampScore(e.target.value) })}
                   placeholder="80"
                   className="bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-2 text-xs text-slate-200 text-center focus:outline-none focus:border-emerald-500 transition-colors"
                   aria-label="Nilai minimum"
@@ -296,12 +297,13 @@ export default function PredicatesPage() {
                   inputMode="decimal"
                   autoComplete="off"
                   value={row.max_score}
-                  onChange={(e) => updateRow(index, { max_score: e.target.value.replace(/[^0-9.]/g, '') })}
+                  onChange={(e) => updateRow(index, { max_score: sanitizeScoreTyping(e.target.value) })}
                   onPaste={(e) =>
                     applySanitizedNumberPaste(e, row.max_score, (value) =>
                       updateRow(index, { max_score: value }),
                     )
                   }
+                  onBlur={(e) => updateRow(index, { max_score: clampScore(e.target.value) })}
                   placeholder="100"
                   className="bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-2 text-xs text-slate-200 text-center focus:outline-none focus:border-emerald-500 transition-colors"
                   aria-label="Nilai maksimum"

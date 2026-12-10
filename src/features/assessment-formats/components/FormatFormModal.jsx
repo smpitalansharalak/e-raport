@@ -5,7 +5,7 @@ import Alert from '@/components/ui/Alert'
 import Modal from '@/components/ui/Modal'
 import { useAssessmentFormatMutations } from '../useAssessmentFormats'
 import { applySanitizedPaste } from '@/utils/paste'
-import { applySanitizedNumberPaste } from '@/utils/scoreInput'
+import { applySanitizedNumberPaste, sanitizeScoreTyping } from '@/utils/scoreInput'
 
 const newId = () => crypto.randomUUID()
 
@@ -523,16 +523,22 @@ function ComponentRow({
         {mode === 'weighted' && (
           <div className="flex items-center gap-1 shrink-0">
             <input
-              type="number"
-              min="0"
-              step="any"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
               value={component.weight}
-              onChange={(e) => onChange(component.id, { weight: e.target.value.replace(/[^0-9.]/g, '') })}
-                  onPaste={(e) =>
-                    applySanitizedNumberPaste(e, component.weight, (value) =>
-                      onChange(component.id, { weight: value }),
-                    )
-                  }
+              onChange={(e) => onChange(component.id, { weight: sanitizeScoreTyping(e.target.value) })}
+              onPaste={(e) =>
+                applySanitizedNumberPaste(e, component.weight, (value) =>
+                  onChange(component.id, { weight: value }),
+                )
+              }
+              onBlur={(e) => {
+                const raw = e.target.value
+                if (raw === '') return
+                const n = Number(raw)
+                onChange(component.id, { weight: Number.isFinite(n) ? String(Math.max(0, n)) : '' })
+              }}
               placeholder="0"
               className={`${inputClass} w-16 text-center`}
               aria-label="Bobot komponen"
