@@ -57,7 +57,14 @@ async function listStudentsForPeriod({ periodId, period }) {
 
   const { data, error } = await query
   if (error) throw error
-  return data ?? []
+
+  const rows = data ?? []
+  // Periode aktif tidak menampilkan siswa yang sudah pindah/keluar.
+  // Periode arsip tetap lengkap untuk keperluan rapor historis.
+  if (period.is_active) {
+    return rows.filter((student) => student.status !== 'pindah_keluar')
+  }
+  return rows
 }
 
 async function listReportSubjects(periodId) {
