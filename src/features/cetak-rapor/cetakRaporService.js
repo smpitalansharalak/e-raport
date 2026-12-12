@@ -6,13 +6,17 @@ const PERIOD_COLUMNS =
 const STUDENT_COLUMNS =
   'id, name, nisn, class_name, academic_year, phase, parent_name, status, graduation_year, previous_class'
 
-export async function listPrintablePeriods({ archiveMode }) {
+export async function listPrintablePeriods({ archiveMode, waliKelasId = null }) {
   let query = supabase
     .from('report_periods')
     .select(PERIOD_COLUMNS)
     .order('created_at', { ascending: false })
 
   query = query.eq('is_active', !archiveMode)
+
+  if (waliKelasId) {
+    query = query.eq('wali_kelas_id', waliKelasId)
+  }
 
   const { data, error } = await query
   if (error) throw error

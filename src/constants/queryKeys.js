@@ -46,7 +46,12 @@ export const queryKeys = {
   },
   cetakRapor: {
     all: ['cetak-rapor'],
-    periods: (archiveMode) => ['cetak-rapor', 'periods', archiveMode],
+    periods: (archiveMode, waliKelasId = null) => [
+      'cetak-rapor',
+      'periods',
+      archiveMode,
+      waliKelasId,
+    ],
     sheet: (periodId, archiveMode) => ['cetak-rapor', 'sheet', periodId, archiveMode],
     rincian: (periodId) => ['cetak-rapor', 'rincian', periodId],
     rincianPredicates: () => ['cetak-rapor', 'rincian-predicates'],

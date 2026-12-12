@@ -20,7 +20,7 @@ const EMPTY_SCORE = {
 }
 
 /**
- * Panel Rincian Nilai — tampilan read-only khusus admin.
+ * Panel Rincian Nilai — tampilan read-only untuk admin dan wali kelas.
  * Menampilkan SELURUH input guru per mata pelajaran untuk satu siswa:
  * nilai per TP / item / sub-nilai, rata-rata per komponen, predikat,
  * deskripsi capaian, dan nilai akhir. Bekerja untuk periode aktif & arsip.

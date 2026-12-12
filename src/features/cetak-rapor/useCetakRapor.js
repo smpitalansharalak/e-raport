@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/constants/queryKeys'
 import { getExportDetailData, getPeriodSheetData, listGradePredicates, listPrintablePeriods } from './cetakRaporService'
 
-export function usePrintablePeriods(archiveMode) {
+export function usePrintablePeriods(archiveMode, waliKelasId = null) {
   return useQuery({
-    queryKey: queryKeys.cetakRapor.periods(archiveMode),
-    queryFn: () => listPrintablePeriods({ archiveMode }),
+    queryKey: queryKeys.cetakRapor.periods(archiveMode, waliKelasId),
+    queryFn: () => listPrintablePeriods({ archiveMode, waliKelasId }),
   })
 }
 
@@ -17,7 +17,7 @@ export function usePeriodSheetData({ periodId, period, archiveMode }) {
   })
 }
 
-/** Komponen/item/TP periode — dipakai oleh panel Rincian (read-only, admin). */
+/** Komponen/item/TP periode — dipakai oleh panel Rincian (read-only, admin/wali kelas). */
 export function useRincianDetail(periodId, enabled) {
   return useQuery({
     queryKey: queryKeys.cetakRapor.rincian(periodId),

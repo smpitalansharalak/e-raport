@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
   FileText,
   FileSearch,
+  Trophy,
 } from 'lucide-react'
 
 // Definisi link dipakai bersama oleh Sidebar (desktop) dan BottomNav (mobile).
@@ -32,6 +33,7 @@ const gantiPassword = { to: '/ganti-password', label: 'Ganti Password', shortLab
 const inputRapor = { to: '/input-rapor', label: 'Input Rapor', icon: FileEdit }
 const kepatuhan = { to: '/kepatuhan', label: 'Menu Wali Kelas', shortLabel: 'Wali Kelas', icon: ClipboardCheck }
 const monitoringNilai = { to: '/monitoring-nilai', label: 'Monitoring Nilai', shortLabel: 'Cek Nilai', icon: FileSearch }
+const peringkat = { to: '/peringkat', label: 'Peringkat', shortLabel: 'Peringkat', icon: Trophy }
 
 const inputSiswaGroup = {
   key: 'siswa',
@@ -45,7 +47,14 @@ const penilaianGroup = {
   label: 'Penilaian',
   shortLabel: 'Penilaian',
   icon: SlidersHorizontal,
-  children: [formatPenilaian, predikat, monitoringNilai],
+  children: [formatPenilaian, predikat, monitoringNilai, peringkat],
+}
+const penilaianWaliGroup = {
+  key: 'penilaian',
+  label: 'Penilaian',
+  shortLabel: 'Penilaian',
+  icon: SlidersHorizontal,
+  children: [monitoringNilai, peringkat],
 }
 const raporGroup = {
   key: 'rapor',
@@ -67,9 +76,9 @@ const linksByRole = {
     all: [dashboard, inputRapor, gantiPassword],
   },
   wali_kelas: {
-    primary: [dashboard, inputRapor, monitoringNilai, kepatuhan, gantiPassword],
+    primary: [dashboard, inputRapor, penilaianWaliGroup, kepatuhan, gantiPassword],
     overflow: [],
-    all: [dashboard, inputRapor, monitoringNilai, kepatuhan, gantiPassword],
+    all: [dashboard, inputRapor, penilaianWaliGroup, kepatuhan, gantiPassword],
   },
 }
 
