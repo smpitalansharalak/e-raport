@@ -107,7 +107,7 @@ export default function CetakRaporPage() {
     pageStyle: `
     @page {
       size: A4 portrait;
-      margin: 0;
+      margin: 12mm;
     }
 
     html,
@@ -118,7 +118,7 @@ export default function CetakRaporPage() {
     .rapor-sheet {
       box-sizing: border-box;
       width: 100%;
-      padding: 10mm 12mm !important;
+      padding: 0 !important;
     }
 
     .print-avoid-break {

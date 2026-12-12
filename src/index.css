@@ -180,7 +180,7 @@ input[type='number'] {
   /* Configure margins for printed report card pages */
   @page {
     size: A4;
-    margin: 1.5cm 2cm;
+    margin: 12mm;
   }
 
   .print-card {
