@@ -10,6 +10,7 @@ import {
   Loader2,
   Archive,
   FileSearch,
+  Download,
 } from 'lucide-react'
 import useExcelExport from './useExcelExport'
 import ExportDropdown from './components/ExportDropdown'
@@ -28,7 +29,7 @@ export default function CetakRaporPage() {
   const [rincianStudent, setRincianStudent] = useState(null)
   const [localError, setLocalError] = useState('')
 
-  const { exportToExcel, exporting, exportSuccess } = useExcelExport()
+  const { exportToExcel, exporting, exportSuccess, downloadLink } = useExcelExport()
 
   const printRef = useRef()
 
@@ -268,7 +269,16 @@ export default function CetakRaporPage() {
         {exportSuccess && (
           <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl flex items-center gap-2 text-sm">
             <CheckCircle size={16} className="shrink-0" />
-            <span>{exportSuccess}</span>
+            <span className="flex-1">{exportSuccess}</span>
+            {downloadLink && (
+              <a
+                href={downloadLink.url}
+                download={downloadLink.fileName}
+                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors"
+              >
+                <Download size={13} /> Unduh
+              </a>
+            )}
           </div>
         )}
 
