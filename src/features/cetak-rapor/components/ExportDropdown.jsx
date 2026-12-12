@@ -5,9 +5,16 @@ import { Download, FileSpreadsheet, ChevronDown, Loader2 } from 'lucide-react'
  * Dropdown menu untuk memilih format ekspor Excel.
  * Mendukung 3 mode: rekap, detail, dan lengkap.
  */
-export default function ExportDropdown({ onExport, disabled, exporting }) {
+export default function ExportDropdown({ onExport, onPreload, disabled, exporting }) {
   const [open, setOpen] = useState(false)
   const ref = useRef()
+
+  // Mulai unduh chunk Excel saat tombol disentuh, sebelum menu dipilih.
+  // Halaman tetap ringan karena tidak ada preload saat mount.
+  const warmUp = () => onPreload?.()
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') warmUp()
+  }
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -42,6 +49,9 @@ export default function ExportDropdown({ onExport, disabled, exporting }) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(v => !v)}
+        onPointerDown={warmUp}
+        onFocus={warmUp}
+        onKeyDown={handleKeyDown}
         disabled={disabled || exporting}
         className="flex items-center gap-2 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 hover:text-indigo-300 px-3.5 py-2 rounded-xl font-bold text-xs shadow transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       >
@@ -67,6 +77,7 @@ export default function ExportDropdown({ onExport, disabled, exporting }) {
               return (
                 <button
                   key={opt.mode}
+                  onPointerDown={warmUp}
                   onClick={() => { setOpen(false); onExport(opt.mode) }}
                   className="w-full flex items-start gap-3 p-3 rounded-xl hover:bg-slate-800/60 text-left transition-colors cursor-pointer group"
                 >

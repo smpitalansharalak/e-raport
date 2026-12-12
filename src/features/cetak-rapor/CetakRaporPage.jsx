@@ -29,7 +29,7 @@ export default function CetakRaporPage() {
   const [rincianStudent, setRincianStudent] = useState(null)
   const [localError, setLocalError] = useState('')
 
-  const { exportToExcel, exporting, exportSuccess, downloadLink } = useExcelExport()
+  const { exportToExcel, preloadXlsx, exporting, exportSuccess, downloadLink } = useExcelExport()
 
   const printRef = useRef()
 
@@ -332,6 +332,7 @@ export default function CetakRaporPage() {
             {selectedPeriodId && students.length > 0 && (
               <ExportDropdown
                 onExport={handleExport}
+                onPreload={preloadXlsx}
                 disabled={loadingSheet || students.length === 0}
                 exporting={exporting}
               />
@@ -493,6 +494,7 @@ export default function CetakRaporPage() {
                       </button>
                       <ExportDropdown
                         onExport={handleExport}
+                        onPreload={preloadXlsx}
                         disabled={false}
                         exporting={exporting}
                       />
@@ -532,6 +534,7 @@ export default function CetakRaporPage() {
                   {selectedPeriodId && students.length > 0 && (
                     <ExportDropdown
                       onExport={handleExport}
+                      onPreload={preloadXlsx}
                       disabled={loadingSheet}
                       exporting={exporting}
                     />

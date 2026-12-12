@@ -3,8 +3,9 @@
  * XLSX di-load secara dinamis agar bundle utama tidak ikut memuat library Excel.
  */
 import { getComponentValue, getFixedSubs, itemsOfComponent } from '@/utils/scoreCalculations'
+import { loadXlsx } from '@/utils/xlsxLoader'
 
-const loadXLSX = () => import('xlsx')
+const loadXLSX = loadXlsx
 
 const scoreKey = (studentId, subjectId) => `${studentId}:${subjectId}`
 

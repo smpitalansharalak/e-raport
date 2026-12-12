@@ -5,9 +5,12 @@ import {
   buildKehadiranSheet,
   setColWidths,
 } from '@/utils/excelSheetBuilders'
+import { loadXlsxWithRetry, preloadXlsx } from '@/utils/xlsxLoader'
+import { buildRaporCsv } from '@/utils/raporCsv'
 
 const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+const CSV_MIME = 'text/csv;charset=utf-8'
 
 const isMobileDevice = () =>
   typeof navigator !== 'undefined' &&
@@ -32,9 +35,9 @@ function triggerAnchorDownload(url, fileName) {
  * Mobile memakai Web Share API (share sheet: Simpan ke Files, Drive, WhatsApp).
  * Fallback: unduhan anchor biasa + link unduh manual yang bisa diketuk ulang.
  */
-async function deliverFile(arrayBuffer, fileName) {
-  const blob = new Blob([arrayBuffer], { type: XLSX_MIME })
-  const file = new File([blob], fileName, { type: XLSX_MIME })
+async function deliverFile(payload, fileName, mimeType) {
+  const blob = new Blob([payload], { type: mimeType })
+  const file = new File([blob], fileName, { type: mimeType })
   const nav = typeof navigator !== 'undefined' ? navigator : undefined
 
   if (isMobileDevice() && nav?.canShare?.({ files: [file] })) {
@@ -63,12 +66,6 @@ export default function useExcelExport() {
   const successTimer = useRef()
   const downloadLinkRef = useRef(null)
 
-  // Preload modul Excel saat halaman dibuka. Klik ekspor jadi tidak menunggu
-  // unduhan chunk ~425 kB, yang di mobile sering menghabiskan user gesture.
-  useEffect(() => {
-    import('xlsx').catch(() => {})
-  }, [])
-
   // Bersihkan object URL supaya blob tidak menahan memori.
   const revokeDownloadLink = useCallback(() => {
     if (downloadLinkRef.current?.url) {
@@ -88,6 +85,22 @@ export default function useExcelExport() {
     [],
   )
 
+  const finishDelivery = useCallback((result, fileName, successMessage) => {
+    if (result.cancelled) return { cancelled: true }
+
+    if (result.url) {
+      const link = { url: result.url, fileName }
+      downloadLinkRef.current = link
+      setDownloadLink(link)
+      setExportSuccess(`${successMessage} Jika unduhan tidak muncul, ketuk tombol Unduh.`)
+    } else {
+      setExportSuccess(successMessage)
+    }
+
+    successTimer.current = setTimeout(() => setExportSuccess(''), 10000)
+    return { shared: Boolean(result.shared) }
+  }, [])
+
   const exportToExcel = useCallback(async ({
     mode,          // 'rekap' | 'detail' | 'lengkap'
     periodId,
@@ -105,19 +118,33 @@ export default function useExcelExport() {
     if (successTimer.current) clearTimeout(successTimer.current)
 
     try {
+      const periodName = activePeriod
+        ? `${activePeriod.class_name}_${activePeriod.semester}_${activePeriod.academic_year.replace('/', '-')}`
+        : 'Rapor'
+
+      // Batas waktu: kalau chunk Excel tetap gagal setelah retry, jatuh ke CSV
+      // (tanpa dependency) supaya ekspor tidak pernah mati total.
       let XLSX
       try {
-        XLSX = await import('xlsx')
-      } catch {
-        throw new Error(
-          'Modul Excel gagal dimuat. Periksa koneksi, lalu tutup dan buka ulang aplikasi.',
+        XLSX = await loadXlsxWithRetry()
+      } catch (loadError) {
+        console.error('Gagal memuat modul Excel:', loadError)
+        const fileName = `Rekap_Rapor_${periodName}.csv`
+        const csv = buildRaporCsv({
+          students,
+          subjects: allSubjects,
+          scores: allScores,
+          attendance: allAttendance,
+        })
+        const delivered = await deliverFile(csv, fileName, CSV_MIME)
+        return finishDelivery(
+          delivered,
+          fileName,
+          `Modul Excel gagal dimuat. File CSV "${fileName}" berhasil dibuat.`,
         )
       }
 
       const wb = XLSX.utils.book_new()
-      const periodName = activePeriod
-        ? `${activePeriod.class_name}_${activePeriod.semester}_${activePeriod.academic_year.replace('/', '-')}`
-        : 'Rapor'
 
       // Info sheet selalu ada
       const infoData = [
@@ -163,33 +190,19 @@ export default function useExcelExport() {
       const arrayBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' })
       const fileName = `Rekap_Rapor_${periodName}.xlsx`
 
-      const result = await deliverFile(arrayBuffer, fileName)
-
-      if (result.cancelled) {
-        return { cancelled: true }
-      }
-
-      if (result.url) {
-        const link = { url: result.url, fileName }
-        downloadLinkRef.current = link
-        setDownloadLink(link)
-        setExportSuccess(`File "${fileName}" berhasil dibuat. Jika unduhan tidak muncul, ketuk tombol Unduh.`)
-      } else {
-        setExportSuccess(`File "${fileName}" siap disimpan atau dibagikan.`)
-      }
-
-      successTimer.current = setTimeout(() => setExportSuccess(''), 8000)
-      return { shared: Boolean(result.shared) }
+      const result = await deliverFile(arrayBuffer, fileName, XLSX_MIME)
+      return finishDelivery(result, fileName, `File "${fileName}" berhasil dibuat.`)
     } catch (err) {
       console.error('Export error:', err)
       throw err
     } finally {
       setExporting(false)
     }
-  }, [revokeDownloadLink])
+  }, [revokeDownloadLink, finishDelivery])
 
   return {
     exportToExcel,
+    preloadXlsx,
     exporting,
     exportSuccess,
     downloadLink,
